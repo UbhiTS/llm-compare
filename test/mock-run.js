@@ -81,7 +81,7 @@ assert.strictEqual(
 
 const gemini4Carbon = MODEL_CATALOG.find((m) => m.id === 'gemini-4-carbon');
 assert(gemini4Carbon, 'Gemini 4 Carbon should be present in the model catalog');
-assert.deepStrictEqual(gemini4Carbon.price, { input: 2.00, output: 10.00 }, 'Gemini 4 Carbon introductory pricing');
+assert.deepStrictEqual(gemini4Carbon.price, { input: 4.00, output: 20.00 }, 'Gemini 4 Carbon standard list pricing (from 2026-12-01)');
 assert.strictEqual(gemini4Carbon.region, 'global', 'Gemini 4 Carbon should target the global region');
 assert.strictEqual(gemini4Carbon.provider, 'agentplatform', 'Gemini 4 Carbon should use agentplatform');
 const gemini4CarbonSlot = modelFromCatalog('A', 'gemini-4-carbon');
@@ -96,7 +96,7 @@ assert.strictEqual(thinkingProfile(gemini4CarbonSlot).level, 'medium', 'Gemini 4
 
 const gemini4Argon = MODEL_CATALOG.find((m) => m.id === 'gemini-4-argon');
 assert(gemini4Argon, 'Gemini 4 Argon should be present in the model catalog');
-assert.deepStrictEqual(gemini4Argon.price, { input: 2.00, output: 10.00 }, 'Gemini 4 Argon pricing');
+assert.deepStrictEqual(gemini4Argon.price, { input: 4.00, output: 20.00 }, 'Gemini 4 Argon standard list pricing (from 2026-12-01)');
 assert.strictEqual(gemini4Argon.region, 'global', 'Gemini 4 Argon should target the global region');
 assert.strictEqual(gemini4Argon.provider, 'agentplatform', 'Gemini 4 Argon should use agentplatform');
 const gemini4ArgonSlot = modelFromCatalog('A', 'gemini-4-argon');
@@ -158,6 +158,17 @@ for (const [id, expectedIn, expectedOut] of [
 const gpt6SolSlot = modelFromCatalog('C', 'gpt-6-sol');
 assert.strictEqual(thinkingOptions(gpt6SolSlot).defaultValue, 'medium', 'GPT-6 Sol default reasoning effort should be medium');
 assert.strictEqual(thinkingProfile(gpt6SolSlot).level, 'medium', 'GPT-6 Sol thinkingProfile should show medium');
+
+for (const proId of ['gpt-5.5-pro', 'gpt-5.4-pro']) {
+  const proSlot = modelFromCatalog('C', proId);
+  assert.deepStrictEqual(
+    thinkingOptions(proSlot).options.map((o) => o.value),
+    ['medium', 'high', 'xhigh'],
+    `${proId} should expose medium, high, xhigh (no unsupported low)`
+  );
+  assert.strictEqual(thinkingProfile({ ...proSlot, effort: 'low' }).overridden, false, `${proId} must ignore unsupported low effort`);
+  assert.strictEqual(thinkingProfile({ ...proSlot, effort: 'xhigh' }).level, 'xhigh', `${proId} should accept xhigh effort`);
+}
 
 const resolvedGemini37 = resolveModels([{
   slot: 'A', catalogId: 'gemini-3.7-flash', model: 'tampered-model', provider: 'tampered-provider',

@@ -214,8 +214,10 @@ assert(Array.isArray(history.listRuns(HUSER)), 'listRuns should return an array'
       'gpt-image-2',
       'gpt-image-2.5-flare',
       'gpt-image-2.5-sunburst',
+      'gpt-image-2.6-flare',
+      'gpt-image-2.6-sunburst',
     ],
-    'Image catalog should expose Nano Banana 2 Lite, Nano Banana 2, Nano Banana 2.1, Nano Banana Pro, and OpenAI GPT Image 2 / 2.5'
+    'Image catalog should expose Nano Banana 2 Lite, Nano Banana 2, Nano Banana 2.1, Nano Banana Pro, and OpenAI GPT Image 2 / 2.5 / 2.6'
   );
   assert.strictEqual(resolveOpenAIImageSize('1K', '1:1'), '1024x1024', 'OpenAI 1K 1:1 size must map to 1024x1024');
   assert.strictEqual(resolveOpenAIImageSize('2K', '16:9'), '2560x1440', 'OpenAI 2K 16:9 size must map to 2560x1440');
@@ -224,10 +226,17 @@ assert(Array.isArray(history.listRuns(HUSER)), 'listRuns should return an array'
   assert.strictEqual(resolveOpenAIImageSize('4K', '3:4'), '2400x3200', 'OpenAI 4K 3:4 size must map to 2400x3200 (7.68 MP budget)');
   assert.strictEqual(resolveOpenAIImageSize('4K', '16:9'), '3840x2160', 'OpenAI 4K 16:9 size must map to 3840x2160 (8.29 MP budget)');
   assert.strictEqual(resolveOpenAIImageSize('4K', '9:16'), '2160x3840', 'OpenAI 4K 9:16 size must map to 2160x3840 (8.29 MP budget)');
-  assert(!MODEL_CATALOG.some((m) => m.id === 'kimi-k3' || m.id === 'kimi-k2.6'), 'Unconfigured Moonshot direct models (kimi-k3, kimi-k2.6) must be retired from MODEL_CATALOG');
-  assert(MODEL_CATALOG.some((m) => m.id === 'kimi-k2-thinking-maas'), 'Kimi K2 Thinking (Vertex MaaS) must remain active in MODEL_CATALOG');
+  assert(!MODEL_CATALOG.some((m) => m.id === 'kimi-k2-thinking-maas'), 'Retired Vertex MaaS kimi-k2-thinking-maas (404) must be hidden from MODEL_CATALOG');
+  assert(MODEL_CATALOG.some((m) => m.id === 'kimi-k3.1-pro' && m.provider === 'moonshot'), 'Kimi K3.1 Pro (Moonshot direct) must be active in MODEL_CATALOG');
+  assert(MODEL_CATALOG.some((m) => m.id === 'gemma-4-26b-a4b-it-maas'), 'Gemma 4 26B A4B (Vertex MaaS) must be active in MODEL_CATALOG');
   const dsv41 = MODEL_CATALOG.find((m) => m.id === 'deepseek-v4.1-flash-maas');
   assert(dsv41 && dsv41.label === 'DeepSeek-V4.1-Flash' && dsv41.model === 'deepseek-ai/deepseek-v4.1-flash-maas', 'DeepSeek-V4.1-Flash must be in MODEL_CATALOG for Text and 3D Arenas');
+  const dsv411017 = MODEL_CATALOG.find((m) => m.id === 'deepseek-v4.1-flash-1017-maas');
+  assert(dsv411017 && dsv411017.model === 'deepseek-ai/deepseek-v4.1-flash-1017-maas', 'DeepSeek-V4.1-Flash (1017) must be in MODEL_CATALOG');
+  const sunburst26 = imgCfg.catalog.find((m) => m.id === 'gpt-image-2.6-sunburst');
+  assert(sunburst26 && sunburst26.provider === 'openai', 'gpt-image-2.6-sunburst must exist with provider: openai');
+  const flare26 = imgCfg.catalog.find((m) => m.id === 'gpt-image-2.6-flare');
+  assert(flare26 && flare26.provider === 'openai', 'gpt-image-2.6-flare must exist with provider: openai');
   const sunburstEntry = imgCfg.catalog.find((m) => m.id === 'gpt-image-2.5-sunburst');
   assert(sunburstEntry && sunburstEntry.provider === 'openai', 'gpt-image-2.5-sunburst must exist with provider: openai');
   const oaEcon = computeImageSlotEconomics(
@@ -557,7 +566,7 @@ assert(Array.isArray(history.listRuns(HUSER)), 'listRuns should return an array'
   assert.strictEqual(carbonEntry.provider, 'agentplatform', 'Gemini 4 Carbon must use Vertex AI Agent Platform');
   assert.strictEqual(carbonEntry.region, 'global', 'Gemini 4 Carbon must route to global region');
   assert.strictEqual(carbonEntry.context, 1048576, 'Gemini 4 Carbon context window must be 1,048,576');
-  assert.deepStrictEqual(carbonEntry.price, { input: 2.00, output: 10.00 }, 'Gemini 4 Carbon intro pricing must be $2.00 / $10.00');
+  assert.deepStrictEqual(carbonEntry.price, { input: 4.00, output: 20.00 }, 'Gemini 4 Carbon standard list pricing (from 2026-12-01) must be $4.00 / $20.00');
   assert.deepStrictEqual(providersMod.thinkingOptions(carbonEntry).options.map((o) => o.value), ['low', 'medium', 'high']);
   assert.strictEqual(providersMod.thinkingProfile(carbonEntry).level, 'medium');
 
@@ -566,7 +575,7 @@ assert(Array.isArray(history.listRuns(HUSER)), 'listRuns should return an array'
   assert.strictEqual(argonEntry.label, 'Gemini 4 Argon', 'Gemini 4 Argon label must match');
   assert.strictEqual(argonEntry.provider, 'agentplatform', 'Gemini 4 Argon must use Vertex AI Agent Platform');
   assert.strictEqual(argonEntry.region, 'global', 'Gemini 4 Argon must route to global region');
-  assert.deepStrictEqual(argonEntry.price, { input: 2.00, output: 10.00 }, 'Gemini 4 Argon pricing must be $2.00 / $10.00');
+  assert.deepStrictEqual(argonEntry.price, { input: 4.00, output: 20.00 }, 'Gemini 4 Argon standard list pricing (from 2026-12-01) must be $4.00 / $20.00');
   assert.strictEqual(DEFAULT_MODELS[0].catalogId, 'gemini-4-hydrogen', 'Slot A default must be gemini-4-hydrogen');
   assert.strictEqual(DEFAULT_MODELS[1].catalogId, 'gemini-4-neon', 'Slot B default must be gemini-4-neon');
   assert.strictEqual(DEFAULT_MODELS[2].catalogId, 'gemini-4-carbon', 'Slot C default must be gemini-4-carbon');
@@ -574,10 +583,16 @@ assert(Array.isArray(history.listRuns(HUSER)), 'listRuns should return an array'
   assert.strictEqual(providersMod.thinkingProfile(DEFAULT_MODELS[0]).level, 'high');
 
   for (const [id, expectedIn, expectedOut] of [
-    ['claude-fable-5-1', 10.00, 50.00],
+    ['gemma-4-26b-a4b-it-maas', 0.15, 0.60],
     ['claude-opus-5-5', 4.00, 20.00],
     ['claude-sonnet-5-5', 2.00, 10.00],
     ['claude-haiku-5-5', 0.10, 0.50],
+    ['deepseek-v4.1-flash-1017-maas', 0.30, 1.20],
+    ['kimi-k3.1-pro', 2.00, 10.00],
+    ['kimi-k3.1-pro-highspeed', 4.00, 20.00],
+    ['kimi-k3', 3.00, 15.00],
+    ['kimi-k2.7-code', 0.95, 4.00],
+    ['kimi-k2.6', 0.95, 4.00],
     ['gpt-6.2-astra', 8.00, 40.00],
     ['gpt-6.2-sol', 2.00, 10.00],
     ['gpt-6.1-terra', 1.00, 5.00],
@@ -594,11 +609,20 @@ assert(Array.isArray(history.listRuns(HUSER)), 'listRuns should return an array'
     ['gpt-5.4-nano', 0.20, 1.25],
     ['gpt-5.3-codex', 1.75, 14.00],
     ['gpt-oss-120b-maas', 0.09, 0.36],
-    ['gpt-oss-20b-maas', 0.07, 0.25],
   ]) {
     const entry = MODEL_CATALOG.find((m) => m.id === id);
     assert(entry, `MODEL_CATALOG must include ${id}`);
     assert.deepStrictEqual(entry.price, { input: expectedIn, output: expectedOut }, `${id} price must be $${expectedIn} / $${expectedOut}`);
+  }
+  for (const deadId of [
+    'claude-fable-5-1', 'grok-4.1-fast-reasoning', 'grok-4.1-fast-non-reasoning',
+    'llama-3.3-70b-instruct-maas', 'deepseek-r1-0528-maas', 'deepseek-v3.2-maas',
+    'qwen3-235b-a22b-instruct-maas', 'qwen3-coder-480b-a35b-instruct-maas',
+    'qwen3-next-80b-a3b-thinking-maas', 'qwen3-next-80b-a3b-instruct-maas',
+    'gpt-oss-20b-maas', 'kimi-k2-thinking-maas', 'glm-5-maas', 'glm-4.7-maas',
+  ]) {
+    assert(!MODEL_CATALOG.some((m) => m.id === deadId), `Inaccessible model ${deadId} must be removed from MODEL_CATALOG`);
+    assert(RETIRED_REPLACEMENT[deadId], `Retired model ${deadId} must have a RETIRED_REPLACEMENT fallback`);
   }
   assert.strictEqual(RETIRED_REPLACEMENT['claude-fable-5-5'], 'claude-sonnet-5-5', 'claude-fable-5-5 must map to claude-sonnet-5-5');
   assert.strictEqual(RETIRED_REPLACEMENT['claude-mythos-5-5'], 'claude-opus-5-5', 'claude-mythos-5-5 must map to claude-opus-5-5');

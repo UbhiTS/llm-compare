@@ -4277,18 +4277,52 @@ function listAllImageRuns() {
 // `opts.isAdmin` is the ONLY thing that enables the cross-user vault fallback (admin restoring another
 // user's run). A regular user's refs resolve strictly against the run owner's own vault, so a planted
 // `imageVaultRef` / `vaultRef` can never read another user's blob by hash (review finding 3.5(b)).
+//
+// Cloud Run enforces a 32 MiB HTTP/1.1 non-streaming response body cap. Full 4K PNGs (~10-18 MB
+// each as base64) easily blow past 32 MiB when 2+ slots are hydrated inline in one JSON payload
+// (observed in prod 2026-12-01 as HTTP 500 "Response size was too large"). Keep small images
+// inline for legacy/test parity, and switch vault-backed outputs over the threshold to the
+// same-origin binary vault URL `/api/me/vault/<sha256>` (immutable-cached, admin-aware, already
+// allowlisted in `safeImageSrc()`).
+const MAX_SINGLE_INLINE_IMAGE_B64 = 4 * 1024 * 1024;
+const MAX_TOTAL_INLINE_IMAGE_B64 = 16 * 1024 * 1024;
+
 function hydrateImageRunForReturn(rec, opts = null) {
   if (!rec || typeof rec !== 'object') return rec;
   const ownerKey = rec.userKey || userKey(rec.user);
   const fallbackAnyOwner = Boolean(opts && opts.isAdmin);
+  let inlineBytesUsed = 0;
+  const hydratedAttachments = (Array.isArray(rec.attachments) ? rec.attachments : []).map((a) => {
+    if (!a || typeof a !== 'object') return a;
+    if (!a.data && (a.vaultRef || a.sha256 || a.sha1)) {
+      const fromVault = vault.readAttachmentFromVaultSync(ownerKey, a, { fallbackAnyOwner });
+      if (fromVault && fromVault.data) {
+        inlineBytesUsed += fromVault.data.length;
+        return { ...a, data: fromVault.data, mimeType: fromVault.mimeType || a.mimeType || 'image/png', hasBlob: true };
+      }
+      return { ...a, thumbnailUrl: null, previewUrl: null, hasBlob: false, blobMissing: true };
+    }
+    if (typeof a.data === 'string') inlineBytesUsed += a.data.length;
+    return a;
+  });
   const hydratedResults = (Array.isArray(rec.results) ? rec.results : (Array.isArray(rec.summary) ? rec.summary : [])).map((r) => {
     if (!r || typeof r !== 'object') return r;
     const out = { ...r };
     if (!out.imageDataUrl && out.imageVaultRef) {
       const fromVault = vault.readAttachmentFromVaultSync(ownerKey, out.imageVaultRef, { fallbackAnyOwner });
       if (fromVault && fromVault.data) {
-        out.imageDataUrl = `data:${fromVault.mimeType || out.mimeType || 'image/png'};base64,${fromVault.data}`;
+        const len = fromVault.data.length;
+        if (len <= MAX_SINGLE_INLINE_IMAGE_B64 && (inlineBytesUsed + len) <= MAX_TOTAL_INLINE_IMAGE_B64) {
+          out.imageDataUrl = `data:${fromVault.mimeType || out.mimeType || 'image/png'};base64,${fromVault.data}`;
+          inlineBytesUsed += len;
+        } else {
+          out.imageDataUrl = `/api/me/vault/${encodeURIComponent(String(out.imageVaultRef))}`;
+        }
       }
+    } else if (typeof out.imageDataUrl === 'string' && out.imageVaultRef && out.imageDataUrl.length > MAX_SINGLE_INLINE_IMAGE_B64) {
+      out.imageDataUrl = `/api/me/vault/${encodeURIComponent(String(out.imageVaultRef))}`;
+    } else if (typeof out.imageDataUrl === 'string') {
+      inlineBytesUsed += out.imageDataUrl.length;
     }
     if (!out.imageDataUrl && out.thumbDataUrl) {
       out.imageDataUrl = out.thumbDataUrl;
@@ -4296,21 +4330,16 @@ function hydrateImageRunForReturn(rec, opts = null) {
     if (!out.thoughtImageDataUrl && out.thoughtVaultRef) {
       const tVault = vault.readAttachmentFromVaultSync(ownerKey, out.thoughtVaultRef, { fallbackAnyOwner });
       if (tVault && tVault.data) {
-        out.thoughtImageDataUrl = `data:${tVault.mimeType || 'image/png'};base64,${tVault.data}`;
+        const tLen = tVault.data.length;
+        if (tLen <= MAX_SINGLE_INLINE_IMAGE_B64 && (inlineBytesUsed + tLen) <= MAX_TOTAL_INLINE_IMAGE_B64) {
+          out.thoughtImageDataUrl = `data:${tVault.mimeType || 'image/png'};base64,${tVault.data}`;
+          inlineBytesUsed += tLen;
+        } else {
+          out.thoughtImageDataUrl = `/api/me/vault/${encodeURIComponent(String(out.thoughtVaultRef))}`;
+        }
       }
     }
     return out;
-  });
-  const hydratedAttachments = (Array.isArray(rec.attachments) ? rec.attachments : []).map((a) => {
-    if (!a || typeof a !== 'object') return a;
-    if (!a.data && (a.vaultRef || a.sha256 || a.sha1)) {
-      const fromVault = vault.readAttachmentFromVaultSync(ownerKey, a, { fallbackAnyOwner });
-      if (fromVault && fromVault.data) {
-        return { ...a, data: fromVault.data, mimeType: fromVault.mimeType || a.mimeType || 'image/png', hasBlob: true };
-      }
-      return { ...a, thumbnailUrl: null, previewUrl: null, hasBlob: false, blobMissing: true };
-    }
-    return a;
   });
   return { ...rec, results: hydratedResults, attachments: hydratedAttachments };
 }

@@ -2802,7 +2802,7 @@ function addSlot() {
   const preferredOrder = [
     'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-4-carbon', 'gemini-4-argon',
     'gpt-6.2-astra', 'gpt-6.2-sol', 'claude-opus-5-5', 'gpt-6.1-terra', 'gpt-6.1-sol', 'claude-sonnet-5-5', 'claude-haiku-5-5',
-    'grok-4.20-reasoning', 'deepseek-v4.1-flash-maas', 'glm-5.2-maas', 'llama-4-maverick-17b-128e-maas',
+    'grok-4.20-reasoning', 'deepseek-v4.1-flash-1017-maas', 'kimi-k3.1-pro', 'glm-5.2-maas', 'llama-4-maverick-17b-128e-maas', 'gemma-4-26b-a4b-it-maas',
   ];
   const existingIds = new Set(SLOT_IDS.map((s) => SLOT_ASSIGN[s]));
   let chosenId = preferredOrder.find((id) => {
@@ -2856,7 +2856,7 @@ function builtinPresetSlots(presetName) {
   } else if (presetName === 'fast') {
     const fastThird = catalog().find((x) => x.id === 'gpt-6-luna' && modelAvailability(x).ok)
       ? 'gpt-6-luna'
-      : 'grok-4.1-fast-non-reasoning';
+      : 'gemma-4-26b-a4b-it-maas';
     target = [
       { id: 'gemini-4-hydrogen', effort: null },
       { id: 'claude-haiku-5-5',  effort: null },
@@ -2872,13 +2872,12 @@ function builtinPresetSlots(presetName) {
     target = [
       { id: 'grok-4.20-reasoning',          effort: null },
       { id: 'grok-4.20-non-reasoning',      effort: null },
-      { id: 'grok-4.1-fast-reasoning',      effort: null },
     ];
   } else if (presetName === 'open-maas') {
     target = [
-      { id: 'llama-4-maverick-17b-128e-maas', effort: null },
-      { id: 'deepseek-v4.1-flash-maas',       effort: null },
-      { id: 'glm-5.2-maas',                   effort: null },
+      { id: 'llama-4-maverick-17b-128e-maas',  effort: null },
+      { id: 'deepseek-v4.1-flash-1017-maas',   effort: null },
+      { id: 'glm-5.2-maas',                    effort: null },
     ];
   }
   return target.filter((t) => {

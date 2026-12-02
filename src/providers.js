@@ -162,9 +162,20 @@ function claudeThinkingFields(model, effort, { omitDisplay = false } = {}) {
 }
 
 const OPENAI_EFFORTS = ['low', 'medium', 'high'];
-function openaiDefaultEffort() {
+// Pro reasoning models on OpenAI Responses API reject `low` with HTTP 400 and accept
+// `medium | high | xhigh` (verified live 2026-12-01).
+const OPENAI_EFFORT_SUPPORT = {
+  'gpt-5.5-pro': ['medium', 'high', 'xhigh'],
+  'gpt-5.4-pro': ['medium', 'high', 'xhigh'],
+};
+function openaiEffortsFor(model) {
+  return OPENAI_EFFORT_SUPPORT[String(model || '')] || OPENAI_EFFORTS;
+}
+function openaiDefaultEffort(model) {
+  const supported = openaiEffortsFor(model);
   const e = String(process.env.OPENAI_EFFORT || 'medium').toLowerCase();
-  return OPENAI_EFFORTS.includes(e) ? e : 'medium';
+  if (supported.includes(e)) return e;
+  return supported.includes('medium') ? 'medium' : supported[0];
 }
 
 // Gemini 3.x uses `thinkingConfig.thinkingLevel`, not the 2.5-era thinkingBudget
@@ -303,14 +314,23 @@ function thinkingOptions({ provider, publisher, model, endpointType, thinkingMod
     };
   }
   if (provider === 'openai') {
-    const def = openaiDefaultEffort();
-    const formatted = formatEffortOptions(OPENAI_EFFORTS, def);
+    const supported = openaiEffortsFor(model);
+    const def = openaiDefaultEffort(model);
+    const formatted = formatEffortOptions(supported, def);
     return {
       configurable: true,
       kind: 'effort',
       defaultValue: formatted.defaultValue,
       note: 'Sets reasoning.effort and requests live reasoning summaries (summary:"auto") via OpenAI Responses API.',
       options: formatted.options,
+    };
+  }
+  if (provider === 'moonshot' && thinkingMode === 'native') {
+    return {
+      configurable: false,
+      kind: 'native',
+      note: 'This Kimi model performs native chain-of-thought reasoning and streams reasoning_content.',
+      options: [{ value: '', label: 'Native Reasoning (default)', isDefault: true }],
     };
   }
   return {
@@ -397,7 +417,7 @@ function thinkingProfile({ provider, publisher, model, effort, endpointType, thi
     };
   }
   if (provider === 'openai') {
-    const level = chosen || openaiDefaultEffort();
+    const level = chosen || openaiDefaultEffort(model);
     return {
       mode: 'effort', level, overridden: !!chosen,
       label: `thinking · ${level}`,
@@ -405,6 +425,13 @@ function thinkingProfile({ provider, publisher, model, effort, endpointType, thi
     };
   }
   if (OPENAI_COMPAT[provider]) {
+    if (thinkingMode === 'native') {
+      return {
+        mode: 'effort', level: 'native', overridden: false,
+        label: 'thinking · native (always on)',
+        detail: `${OPENAI_COMPAT[provider].label} · native chain-of-thought reasoning stream enabled`,
+      };
+    }
     return {
       mode: 'default', level: 'default', label: 'thinking · provider default',
       detail: `no reasoning parameter is sent to ${OPENAI_COMPAT[provider].label}, so the model's own default applies`,
@@ -596,12 +623,66 @@ async function upstreamError(cfg, model, r) {
   return err;
 }
 
+const RESPONSES_ONLY_RE = /not supported in the v1\/chat\/completions|not a chat model|use the v1\/responses/i;
+
+async function openaiResponsesNonStream(cfg, { model, system, messages, keys, signal, effort, auditUser }) {
+  const key = compatKey(cfg, keys);
+  const attr = buildUpstreamAttribution(auditUser);
+  const eff = validateEffort({ provider: 'openai', model }, effort) || openaiDefaultEffort(model);
+  const input = [];
+  if (system) input.push({ role: 'developer', content: system });
+  for (const m of messages) {
+    input.push({
+      role: m.role === 'assistant' ? 'assistant' : 'user',
+      content: Array.isArray(m.attachments) && m.attachments.length
+        ? toOpenAIResponsesContent(m.content, m.attachments)
+        : String(m.content || ''),
+    });
+  }
+  const reqPayload = { model, input, reasoning: { effort: eff } };
+  if (attr && attr.openaiUser) reqPayload.user = attr.openaiUser;
+  const t0 = Date.now();
+  const r = await providerFetch(`${cfg.base}/responses`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    body: JSON.stringify(reqPayload),
+    signal,
+  });
+  if (!r.ok) throw await upstreamError(cfg, model, r);
+  const j = await r.json();
+  const latencyMs = Date.now() - t0;
+  let text = typeof j.output_text === 'string' ? j.output_text : '';
+  const reasoningParts = [];
+  if (Array.isArray(j.output)) {
+    for (const item of j.output) {
+      if (item && item.type === 'message' && Array.isArray(item.content) && !text) {
+        for (const c of item.content) if (c && typeof c.text === 'string') text += c.text;
+      } else if (item && item.type === 'reasoning' && Array.isArray(item.summary)) {
+        for (const s of item.summary) if (s && typeof s.text === 'string') reasoningParts.push(s.text);
+      }
+    }
+  }
+  const reasoning = reasoningParts.join('\n').trim();
+  const u = j.usage || {};
+  const outTok = u.output_tokens ?? estimateTokens([{ content: text + reasoning }]);
+  const think = u.output_tokens_details?.reasoning_tokens
+    ?? (reasoning ? estimateTokens([{ content: reasoning }]) : 0);
+  return {
+    text, reasoning,
+    promptTokens: u.input_tokens ?? estimateTokens(messages, system),
+    completionTokens: outTok,
+    reasoningTokens: think,
+    latencyMs,
+    stopReason: j.incomplete_details?.reason || j.status || null,
+  };
+}
+
 async function openaiCompat(cfg, { model, system, messages, keys, signal, effort, auditUser }) {
   const key = compatKey(cfg, keys);
   const isOpenAI = cfg.keyField === 'openai';
   const attr = isOpenAI ? buildUpstreamAttribution(auditUser) : null;
   const msgs = buildOpenAIChatMessages(system, messages, { allowImages: true, allowFiles: isOpenAI });
-  const eff = isOpenAI ? (validateEffort({ provider: 'openai', model }, effort) || openaiDefaultEffort()) : null;
+  const eff = isOpenAI ? (validateEffort({ provider: 'openai', model }, effort) || openaiDefaultEffort(model)) : null;
   const reqBody = { model, messages: msgs };
   if (eff) reqBody.reasoning_effort = eff;
   if (attr && attr.openaiUser) reqBody.user = attr.openaiUser;
@@ -640,6 +721,11 @@ async function openaiCompat(cfg, { model, system, messages, keys, signal, effort
       body: JSON.stringify(noEffBody),
       signal,
     });
+  }
+  // Responses-only OpenAI models (e.g. gpt-5.5-pro, gpt-5.4-pro, gpt-5.3-codex)
+  // reject /v1/chat/completions with 404; route the SAME model to /v1/responses.
+  if (isOpenAI && r.status === 404 && RESPONSES_ONLY_RE.test(await peekBody(r))) {
+    return openaiResponsesNonStream(cfg, { model, system, messages, keys, signal, effort, auditUser });
   }
   // No silent model substitution: a 404/429 for the requested model surfaces as
   // a labelled error for THIS slot instead of being re-routed to (and priced as)
@@ -680,7 +766,7 @@ async function openaiCompat(cfg, { model, system, messages, keys, signal, effort
 async function openaiResponsesStream(cfg, { model, system, messages, keys, onDelta, signal, effort, auditUser, state }) {
   const key = compatKey(cfg, keys);
   const attr = buildUpstreamAttribution(auditUser);
-  const eff = validateEffort({ provider: 'openai', model }, effort) || openaiDefaultEffort();
+  const eff = validateEffort({ provider: 'openai', model }, effort) || openaiDefaultEffort(model);
   const input = [];
   if (system) input.push({ role: 'developer', content: system });
   for (const m of messages) {
@@ -799,7 +885,7 @@ async function openaiCompatStream(cfg, { model, system, messages, keys, onDelta,
 
   const key = compatKey(cfg, keys);
   const attr = isOpenAI ? buildUpstreamAttribution(auditUser) : null;
-  const eff = isOpenAI ? (validateEffort({ provider: 'openai', model }, effort) || openaiDefaultEffort()) : null;
+  const eff = isOpenAI ? (validateEffort({ provider: 'openai', model }, effort) || openaiDefaultEffort(model)) : null;
   const buildBody = (includeEffort, targetModel = model, allowFiles = true) => {
     const msgs = buildOpenAIChatMessages(system, messages, {
       allowImages: true, // images are never stripped (see imagePolicy)

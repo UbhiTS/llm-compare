@@ -303,18 +303,18 @@ async function check(name, fn) {
   await check('text-only MaaS model → "<model> does not accept images", zero upstream calls', async () => {
     handler = () => chatOkStream();
     let err = null;
-    try { await callFor('qwen3-235b-a22b-instruct-maas', midImage(), { onDelta: () => {} }); } catch (e) { err = e; }
+    try { await callFor('glm-5.2-maas', midImage(), { onDelta: () => {} }); } catch (e) { err = e; }
     assert.ok(err && err.code === 'IMAGE_UNSUPPORTED' && /does not accept images/.test(err.message), err && err.message);
     assert.strictEqual(calls.length, 0);
     // The same model still answers text-only prompts.
-    const res = await callFor('qwen3-235b-a22b-instruct-maas', null, { onDelta: () => {} });
+    const res = await callFor('glm-5.2-maas', null, { onDelta: () => {} });
     assert.ok(/Rolling hills/.test(res.text));
   });
 
   await check('genuine 429 with an image → labelled upstream error, no scaled retry', async () => {
     handler = () => json(429, { error: { code: 429, message: 'Quota exceeded for aiplatform.googleapis.com/global_online_prediction_requests_per_base_model', status: 'RESOURCE_EXHAUSTED' } });
     let err = null;
-    try { await callFor('claude-fable-5-1', midImage(), { onDelta: () => {} }); } catch (e) { err = e; }
+    try { await callFor('claude-opus-5-5', midImage(), { onDelta: () => {} }); } catch (e) { err = e; }
     assert.ok(err && err.status === 429 && /rate limited/.test(err.message) && err.code !== 'IMAGE_NOT_SENT', err && err.message);
     // Claude gets the compact copy up front (9000 px > 8000 px); a quota error must not walk the ladder.
     assert.deepStrictEqual([...new Set(calls.map((c) => imgIn(c.raw)))], ['compact'], 'no further copy tried for a quota error');

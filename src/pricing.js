@@ -17,11 +17,14 @@
 //       Vertex Agent Platform Short GA 2026-11-12, global endpoint. Thinking levels:
 //       low | medium | high (default) | xhigh - it REJECTS 'minimal' with a 400.
 //       Verified live 2026-11-19.)
-//   • Gemini 4 Carbon       — $2.00 in / $10.00 out (introductory through 2026-11-30;
-//       $4.00 / $20.00 standard from 2026-12-01. Vertex Agent Platform GA 2026-11-10;
+//   • Gemini 4 Carbon       — $4.00 in / $20.00 out (standard list price from 2026-12-01;
+//       introductory $2.00 / $10.00 ran through 2026-11-30. Vertex Agent Platform GA 2026-11-10;
 //       1M unified context/output, global endpoint. Thinking levels: low | medium | high.)
-//   • Gemini 4 Argon        — $2.00 in / $10.00 out (Vertex Agent Platform GA 2026-10-14;
-//       1M context / 64k output, global endpoint. Thinking levels: low | medium | high.)
+//   • Gemini 4 Argon        — $4.00 in / $20.00 out (standard list price from 2026-12-01;
+//       introductory $2.00 / $10.00 ran through 2026-11-30. Vertex Agent Platform GA 2026-10-14;
+//       1M unified context/output, global endpoint. Thinking levels: low | medium | high.)
+//   • Gemma 4 26B A4B IT    — $0.15 in / $0.60 out (Vertex AI Model Garden MaaS, global,
+//       262K context, text + image multimodal input. Verified live 2026-12-01.)
 //   • Gemini 3.8 Flash      — $0.75 in / $3.75 out (introductory through 2026-12-31;
 //       1M context / 64k output. Thinking levels: low | medium | high — it REJECTS
 //       'minimal' with a 400, unlike 3.6/3.5 Flash. Verified live 2026-09-02.)
@@ -69,11 +72,11 @@ const PRICING = {
 // (Vertex); `publisher` = google | anthropic. `id` is the stable catalog key
 // (== `model` except where the API id differs, e.g. Gemini 3.1 Pro's preview id).
 const MODEL_CATALOG = [
-  // --- 1. Google (Gemini — Vertex AI Agent Platform) ---
+  // --- 1. Google (Gemini & Gemma — Vertex AI Agent Platform) ---
   { id: 'gemini-4-neon', label: 'Gemini 4 Neon', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', region: 'global', model: 'gemini-4-neon', price: { input: 3.00, output: 15.00 }, context: 1048576 },
   { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', region: 'global', model: 'gemini-4-hydrogen', price: { input: 1.50, output: 7.50 }, context: 1048576 },
-  { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', region: 'global', model: 'gemini-4-carbon', price: { input: 2.00, output: 10.00 }, context: 1048576 },
-  { id: 'gemini-4-argon', label: 'Gemini 4 Argon', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', region: 'global', model: 'gemini-4-argon', price: { input: 2.00, output: 10.00 }, context: 1000000 },
+  { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', region: 'global', model: 'gemini-4-carbon', price: { input: 4.00, output: 20.00 }, context: 1048576 },
+  { id: 'gemini-4-argon', label: 'Gemini 4 Argon', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', region: 'global', model: 'gemini-4-argon', price: { input: 4.00, output: 20.00 }, context: 1048576 },
   { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', model: 'gemini-3.8-flash', price: { input: 0.75, output: 3.75 }, context: 1000000 },
   { id: 'gemini-3.7-flash', label: 'Gemini 3.7 Flash', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', model: 'gemini-3.7-flash', price: { input: 0.75, output: 3.75 }, context: 1000000 },
   { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', model: 'gemini-3.6-flash', price: { input: 0.75, output: 3.75 }, context: 1000000 },
@@ -81,9 +84,9 @@ const MODEL_CATALOG = [
   { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', model: 'gemini-3.5-flash-lite', price: { input: 0.30, output: 2.50 }, context: 1000000 },
   { id: 'gemini-3.1-pro', label: 'Gemini 3.1 Pro', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', model: 'gemini-3.1-pro-preview', price: { input: 2.00, output: 12.00 }, context: 200000 },
   { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', model: 'gemini-3.1-flash-lite', price: { input: 0.25, output: 1.50 }, context: 1000000 },
+  { id: 'gemma-4-26b-a4b-it-maas', label: 'Gemma 4 26B A4B (Vertex MaaS)', provider: 'agentplatform', publisher: 'google', providerFamily: 'google', providerLabel: 'Google (Gemini)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'google/gemma-4-26b-a4b-it-maas', price: { input: 0.15, output: 0.60 }, context: 262144 },
 
   // --- 2. Anthropic (Claude — Vertex AI Partner, verified live quota) ---
-  { id: 'claude-fable-5-1', label: 'Claude Fable 5.1', provider: 'agentplatform', publisher: 'anthropic', providerFamily: 'anthropic', providerLabel: 'Anthropic (Claude)', model: 'claude-fable-5-1', price: { input: 10.00, output: 50.00 }, context: 1000000 },
   { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', provider: 'agentplatform', publisher: 'anthropic', providerFamily: 'anthropic', providerLabel: 'Anthropic (Claude)', model: 'claude-opus-5-5', price: { input: 4.00, output: 20.00 }, context: 1000000 },
   { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', provider: 'agentplatform', publisher: 'anthropic', providerFamily: 'anthropic', providerLabel: 'Anthropic (Claude)', model: 'claude-sonnet-5-5', price: { input: 2.00, output: 10.00 }, context: 1000000 },
   { id: 'claude-opus-5', label: 'Claude Opus 5', provider: 'agentplatform', publisher: 'anthropic', providerFamily: 'anthropic', providerLabel: 'Anthropic (Claude)', model: 'claude-opus-5', price: { input: 5.00, output: 25.00 }, context: 1000000 },
@@ -98,26 +101,16 @@ const MODEL_CATALOG = [
   // --- 3. xAI (Grok — Vertex AI Model Garden Global MaaS) ---
   { id: 'grok-4.20-reasoning', label: 'Grok 4.20 (Reasoning)', provider: 'agentplatform', publisher: 'xai', providerFamily: 'xai', providerLabel: 'xAI (Grok)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'xai/grok-4.20-reasoning', price: { input: 3.00, output: 15.00 }, context: 256000 },
   { id: 'grok-4.20-non-reasoning', label: 'Grok 4.20 (Standard)', provider: 'agentplatform', publisher: 'xai', providerFamily: 'xai', providerLabel: 'xAI (Grok)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'xai/grok-4.20-non-reasoning', price: { input: 3.00, output: 15.00 }, context: 256000 },
-  { id: 'grok-4.1-fast-reasoning', label: 'Grok 4.1 Fast (Reasoning)', provider: 'agentplatform', publisher: 'xai', providerFamily: 'xai', providerLabel: 'xAI (Grok)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'xai/grok-4.1-fast-reasoning', price: { input: 0.60, output: 3.00 }, context: 131072 },
-  { id: 'grok-4.1-fast-non-reasoning', label: 'Grok 4.1 Fast (Standard)', provider: 'agentplatform', publisher: 'xai', providerFamily: 'xai', providerLabel: 'xAI (Grok)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'xai/grok-4.1-fast-non-reasoning', price: { input: 0.60, output: 3.00 }, context: 131072 },
 
   // --- 4. Meta (Llama — Vertex AI Model Garden MaaS, EULA accepted & enabled) ---
   { id: 'llama-4-maverick-17b-128e-maas', label: 'Llama 4 Maverick 17B-128E', provider: 'agentplatform', publisher: 'meta', providerFamily: 'meta', providerLabel: 'Meta (Llama)', endpointType: 'openai-maas', region: 'us-east5', thinkingMode: 'off', model: 'meta/llama-4-maverick-17b-128e-instruct-maas', price: { input: 0.35, output: 1.15 }, context: 1000000 },
   { id: 'llama-4-scout-17b-16e-maas', label: 'Llama 4 Scout 17B-16E', provider: 'agentplatform', publisher: 'meta', providerFamily: 'meta', providerLabel: 'Meta (Llama)', endpointType: 'openai-maas', region: 'us-east5', thinkingMode: 'off', model: 'meta/llama-4-scout-17b-16e-instruct-maas', price: { input: 0.20, output: 0.70 }, context: 1000000 },
-  { id: 'llama-3.3-70b-instruct-maas', label: 'Llama 3.3 70B Instruct', provider: 'agentplatform', publisher: 'meta', providerFamily: 'meta', providerLabel: 'Meta (Llama)', endpointType: 'openai-maas', region: 'us-central1', thinkingMode: 'off', model: 'meta/llama-3.3-70b-instruct-maas', price: { input: 0.60, output: 0.60 }, context: 128000 },
 
   // --- 5. DeepSeek (Vertex AI Model Garden MaaS) ---
+  { id: 'deepseek-v4.1-flash-1017-maas', label: 'DeepSeek-V4.1-Flash (1017)', provider: 'agentplatform', publisher: 'deepseek-ai', providerFamily: 'deepseek', providerLabel: 'DeepSeek', endpointType: 'openai-maas', region: 'global', thinkingMode: 'configurable-effort', model: 'deepseek-ai/deepseek-v4.1-flash-1017-maas', price: { input: 0.30, output: 1.20 }, context: 1048576 },
   { id: 'deepseek-v4.1-flash-maas', label: 'DeepSeek-V4.1-Flash', provider: 'agentplatform', publisher: 'deepseek-ai', providerFamily: 'deepseek', providerLabel: 'DeepSeek', endpointType: 'openai-maas', region: 'global', thinkingMode: 'configurable-effort', model: 'deepseek-ai/deepseek-v4.1-flash-maas', price: { input: 0.30, output: 1.20 }, context: 1048576 },
-  { id: 'deepseek-r1-0528-maas', label: 'DeepSeek-R1 (0528)', provider: 'agentplatform', publisher: 'deepseek-ai', providerFamily: 'deepseek', providerLabel: 'DeepSeek', endpointType: 'openai-maas', region: 'us-central1', thinkingMode: 'native', model: 'deepseek-ai/deepseek-r1-0528-maas', price: { input: 1.35, output: 5.40 }, context: 163840 },
-  { id: 'deepseek-v3.2-maas', label: 'DeepSeek-V3.2', provider: 'agentplatform', publisher: 'deepseek-ai', providerFamily: 'deepseek', providerLabel: 'DeepSeek', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'deepseek-ai/deepseek-v3.2-maas', price: { input: 0.56, output: 1.68 }, context: 163840 },
 
-  // --- 6. Alibaba / Qwen (Vertex AI Model Garden MaaS) ---
-  { id: 'qwen3-235b-a22b-instruct-maas', label: 'Qwen3 235B A22B Instruct', provider: 'agentplatform', publisher: 'qwen', providerFamily: 'qwen', providerLabel: 'Alibaba (Qwen)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'qwen/qwen3-235b-a22b-instruct-2507-maas', price: { input: 0.65, output: 2.60 }, context: 262144 },
-  { id: 'qwen3-coder-480b-a35b-instruct-maas', label: 'Qwen3 Coder 480B A35B', provider: 'agentplatform', publisher: 'qwen', providerFamily: 'qwen', providerLabel: 'Alibaba (Qwen)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'qwen/qwen3-coder-480b-a35b-instruct-maas', price: { input: 0.90, output: 3.60 }, context: 262144 },
-  { id: 'qwen3-next-80b-a3b-thinking-maas', label: 'Qwen3 Next 80B Thinking', provider: 'agentplatform', publisher: 'qwen', providerFamily: 'qwen', providerLabel: 'Alibaba (Qwen)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'qwen/qwen3-next-80b-a3b-thinking-maas', price: { input: 0.40, output: 1.60 }, context: 131072 },
-  { id: 'qwen3-next-80b-a3b-instruct-maas', label: 'Qwen3 Next 80B Instruct', provider: 'agentplatform', publisher: 'qwen', providerFamily: 'qwen', providerLabel: 'Alibaba (Qwen)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'qwen/qwen3-next-80b-a3b-instruct-maas', price: { input: 0.40, output: 1.60 }, context: 131072 },
-
-  // --- 7. OpenAI & GPT-OSS (Verified live endpoints + Vertex AI MaaS) ---
+  // --- 6. OpenAI & GPT-OSS (Verified live endpoints + Vertex AI MaaS) ---
   { id: 'gpt-6.2-astra', label: 'GPT-6.2 Astra', provider: 'openai', publisher: 'openai', providerFamily: 'openai', providerLabel: 'OpenAI & GPT-OSS', model: 'gpt-6.2-astra', price: { input: 8.00, output: 40.00 }, context: 1050000 },
   { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', provider: 'openai', publisher: 'openai', providerFamily: 'openai', providerLabel: 'OpenAI & GPT-OSS', model: 'gpt-6.2-sol', price: { input: 2.00, output: 10.00 }, context: 1050000 },
   { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', provider: 'openai', publisher: 'openai', providerFamily: 'openai', providerLabel: 'OpenAI & GPT-OSS', model: 'gpt-6.1-terra', price: { input: 1.00, output: 5.00 }, context: 1050000 },
@@ -136,23 +129,26 @@ const MODEL_CATALOG = [
   { id: 'gpt-5.4-nano', label: 'GPT-5.4 Nano', provider: 'openai', publisher: 'openai', providerFamily: 'openai', providerLabel: 'OpenAI & GPT-OSS', model: 'gpt-5.4-nano', price: { input: 0.20, output: 1.25 }, context: 400000 },
   { id: 'gpt-5.3-codex', label: 'GPT-5.3 Codex', provider: 'openai', publisher: 'openai', providerFamily: 'openai', providerLabel: 'OpenAI & GPT-OSS', model: 'gpt-5.3-codex', price: { input: 1.75, output: 14.00 }, context: 400000 },
   { id: 'gpt-oss-120b-maas', label: 'GPT-OSS 120B (Vertex MaaS)', provider: 'agentplatform', publisher: 'openai', providerFamily: 'openai', providerLabel: 'OpenAI & GPT-OSS', endpointType: 'openai-maas', region: 'global', thinkingMode: 'configurable-effort', model: 'openai/gpt-oss-120b-maas', price: { input: 0.09, output: 0.36 }, context: 131072 },
-  { id: 'gpt-oss-20b-maas', label: 'GPT-OSS 20B (Vertex MaaS)', provider: 'agentplatform', publisher: 'openai', providerFamily: 'openai', providerLabel: 'OpenAI & GPT-OSS', endpointType: 'openai-maas', region: 'global', thinkingMode: 'configurable-effort', model: 'openai/gpt-oss-20b-maas', price: { input: 0.07, output: 0.25 }, context: 131072 },
 
-  // --- 8. Moonshot AI (Kimi — Vertex AI MaaS) ---
-  { id: 'kimi-k2-thinking-maas', label: 'Kimi K2 Thinking (Vertex MaaS)', provider: 'agentplatform', publisher: 'moonshotai', providerFamily: 'moonshot', providerLabel: 'Moonshot AI (Kimi)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'moonshotai/kimi-k2-thinking-maas', price: { input: 0.60, output: 2.50 }, context: 256000 },
+  // --- 7. Moonshot AI (Kimi — Direct Moonshot API, verified live 2026-12-01) ---
+  { id: 'kimi-k3.1-pro', label: 'Kimi K3.1 Pro', provider: 'moonshot', publisher: 'moonshot', providerFamily: 'moonshot', providerLabel: 'Moonshot AI (Kimi)', thinkingMode: 'native', model: 'kimi-k3.1-pro', price: { input: 2.00, output: 10.00 }, context: 1048576, external: true },
+  { id: 'kimi-k3.1-pro-highspeed', label: 'Kimi K3.1 Pro Highspeed', provider: 'moonshot', publisher: 'moonshot', providerFamily: 'moonshot', providerLabel: 'Moonshot AI (Kimi)', thinkingMode: 'native', model: 'kimi-k3.1-pro-highspeed', price: { input: 4.00, output: 20.00 }, context: 1048576, external: true },
+  { id: 'kimi-k3', label: 'Kimi K3', provider: 'moonshot', publisher: 'moonshot', providerFamily: 'moonshot', providerLabel: 'Moonshot AI (Kimi)', thinkingMode: 'native', model: 'kimi-k3', price: { input: 3.00, output: 15.00 }, context: 1048576, external: true },
+  { id: 'kimi-k2.7-code', label: 'Kimi K2.7 Code', provider: 'moonshot', publisher: 'moonshot', providerFamily: 'moonshot', providerLabel: 'Moonshot AI (Kimi)', thinkingMode: 'native', model: 'kimi-k2.7-code', price: { input: 0.95, output: 4.00 }, context: 262144, external: true },
+  { id: 'kimi-k2.6', label: 'Kimi K2.6', provider: 'moonshot', publisher: 'moonshot', providerFamily: 'moonshot', providerLabel: 'Moonshot AI (Kimi)', thinkingMode: 'native', model: 'kimi-k2.6', price: { input: 0.95, output: 4.00 }, context: 262144, external: true },
 
-  // --- 9. Z.AI / Zhipu (GLM — Vertex AI Model Garden MaaS) ---
-  { id: 'glm-5.2-maas', label: 'GLM-5.2 (Vertex MaaS)', provider: 'agentplatform', publisher: 'zai-org', providerFamily: 'zai', providerLabel: 'Z.AI (GLM)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'zai-org/glm-5.2-maas', price: { input: 0.50, output: 2.00 }, context: 131072 },
-  { id: 'glm-5-maas', label: 'GLM-5 (Vertex MaaS)', provider: 'agentplatform', publisher: 'zai-org', providerFamily: 'zai', providerLabel: 'Z.AI (GLM)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'zai-org/glm-5-maas', price: { input: 0.40, output: 1.60 }, context: 131072 },
-  { id: 'glm-4.7-maas', label: 'GLM-4.7 (Vertex MaaS)', provider: 'agentplatform', publisher: 'zai-org', providerFamily: 'zai', providerLabel: 'Z.AI (GLM)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'zai-org/glm-4.7-maas', price: { input: 0.30, output: 1.20 }, context: 131072 },
+  // --- 8. Z.AI / Zhipu (GLM — Vertex AI Model Garden MaaS) ---
+  { id: 'glm-5.2-maas', label: 'GLM-5.2 (Vertex MaaS)', provider: 'agentplatform', publisher: 'zai-org', providerFamily: 'zai', providerLabel: 'Z.AI (GLM)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'zai-org/glm-5.2-maas', price: { input: 0.50, output: 2.00 }, context: 1000000 },
 ];
 
 // Unprovisioned / zero-quota / retired model IDs kept only so direct unit-test
 // probes (`modelFromCatalog('C', 'claude-fable-5-1')`) can still resolve their
 // metadata while `MODEL_CATALOG` and `/api/config` never expose them in the UI.
 const RETIRED_CATALOG = [
-  // Low-latency Opus 5.5 endpoint: 404 (not enabled in Model Garden for llm-compare-ubhits) on
-  // 2026-10-15, so it's hidden from the picker and saved picks run Opus 5.5 until it's enabled.
+  // Zero-quota / not-enabled on llm-compare-ubhits (verified live 2026-12-01):
+  { id: 'claude-fable-5-1', label: 'Claude Fable 5.1', provider: 'agentplatform', publisher: 'anthropic', providerFamily: 'anthropic', providerLabel: 'Anthropic (Claude)', model: 'claude-fable-5-1', price: { input: 10.00, output: 50.00 }, context: 1000000 },
+  // Low-latency Opus 5.5 endpoint: 404 (not enabled in Model Garden for llm-compare-ubhits),
+  // hidden from the picker and saved picks run Opus 5.5 until it's enabled.
   { id: 'claude-opus-5-5-fast', label: 'Claude Opus 5.5 Fast', provider: 'agentplatform', publisher: 'anthropic', providerFamily: 'anthropic', providerLabel: 'Anthropic (Claude)', model: 'claude-opus-5-5-fast', price: { input: 4.00, output: 20.00 }, context: 1000000 },
   { id: 'claude-fable-5-5', label: 'Claude Fable 5.5', provider: 'agentplatform', publisher: 'anthropic', providerFamily: 'anthropic', providerLabel: 'Anthropic (Claude)', model: 'claude-fable-5-5', price: { input: 10.00, output: 50.00 }, context: 1000000 },
   { id: 'claude-mythos-5-5', label: 'Claude Mythos 5.5', provider: 'agentplatform', publisher: 'anthropic', providerFamily: 'anthropic', providerLabel: 'Anthropic (Claude)', model: 'claude-mythos-5-5', price: { input: 10.00, output: 50.00 }, context: 1000000 },
@@ -161,12 +157,24 @@ const RETIRED_CATALOG = [
   { id: 'claude-opus-4-5', label: 'Claude Opus 4.5', provider: 'agentplatform', publisher: 'anthropic', providerFamily: 'anthropic', providerLabel: 'Anthropic (Claude)', model: 'claude-opus-4-5', price: { input: 5.00, output: 25.00 }, context: 200000 },
   { id: 'claude-sonnet-4-5', label: 'Claude Sonnet 4.5', provider: 'agentplatform', publisher: 'anthropic', providerFamily: 'anthropic', providerLabel: 'Anthropic (Claude)', model: 'claude-sonnet-4-5', price: { input: 3.00, output: 15.00 }, context: 200000 },
   { id: 'grok-4.6', label: 'Grok 4.6', provider: 'agentplatform', publisher: 'xai', providerFamily: 'xai', providerLabel: 'xAI (Grok)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'xai/grok-4.6', price: { input: 5.00, output: 25.00 }, context: 256000 },
+  { id: 'grok-4.1-fast-reasoning', label: 'Grok 4.1 Fast (Reasoning)', provider: 'agentplatform', publisher: 'xai', providerFamily: 'xai', providerLabel: 'xAI (Grok)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'xai/grok-4.1-fast-reasoning', price: { input: 0.60, output: 3.00 }, context: 131072 },
+  { id: 'grok-4.1-fast-non-reasoning', label: 'Grok 4.1 Fast (Standard)', provider: 'agentplatform', publisher: 'xai', providerFamily: 'xai', providerLabel: 'xAI (Grok)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'xai/grok-4.1-fast-non-reasoning', price: { input: 0.60, output: 3.00 }, context: 131072 },
+  { id: 'llama-3.3-70b-instruct-maas', label: 'Llama 3.3 70B Instruct', provider: 'agentplatform', publisher: 'meta', providerFamily: 'meta', providerLabel: 'Meta (Llama)', endpointType: 'openai-maas', region: 'us-central1', thinkingMode: 'off', model: 'meta/llama-3.3-70b-instruct-maas', price: { input: 0.60, output: 0.60 }, context: 128000 },
+  { id: 'deepseek-r1-0528-maas', label: 'DeepSeek-R1 (0528)', provider: 'agentplatform', publisher: 'deepseek-ai', providerFamily: 'deepseek', providerLabel: 'DeepSeek', endpointType: 'openai-maas', region: 'us-central1', thinkingMode: 'native', model: 'deepseek-ai/deepseek-r1-0528-maas', price: { input: 1.35, output: 5.40 }, context: 163840 },
+  { id: 'deepseek-v3.2-maas', label: 'DeepSeek-V3.2', provider: 'agentplatform', publisher: 'deepseek-ai', providerFamily: 'deepseek', providerLabel: 'DeepSeek', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'deepseek-ai/deepseek-v3.2-maas', price: { input: 0.56, output: 1.68 }, context: 163840 },
+  { id: 'qwen3-235b-a22b-instruct-maas', label: 'Qwen3 235B A22B Instruct', provider: 'agentplatform', publisher: 'qwen', providerFamily: 'qwen', providerLabel: 'Alibaba (Qwen)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'qwen/qwen3-235b-a22b-instruct-2507-maas', price: { input: 0.65, output: 2.60 }, context: 262144 },
+  { id: 'qwen3-coder-480b-a35b-instruct-maas', label: 'Qwen3 Coder 480B A35B', provider: 'agentplatform', publisher: 'qwen', providerFamily: 'qwen', providerLabel: 'Alibaba (Qwen)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'qwen/qwen3-coder-480b-a35b-instruct-maas', price: { input: 0.90, output: 3.60 }, context: 262144 },
+  { id: 'qwen3-next-80b-a3b-thinking-maas', label: 'Qwen3 Next 80B Thinking', provider: 'agentplatform', publisher: 'qwen', providerFamily: 'qwen', providerLabel: 'Alibaba (Qwen)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'qwen/qwen3-next-80b-a3b-thinking-maas', price: { input: 0.40, output: 1.60 }, context: 131072 },
+  { id: 'qwen3-next-80b-a3b-instruct-maas', label: 'Qwen3 Next 80B Instruct', provider: 'agentplatform', publisher: 'qwen', providerFamily: 'qwen', providerLabel: 'Alibaba (Qwen)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'off', model: 'qwen/qwen3-next-80b-a3b-instruct-maas', price: { input: 0.40, output: 1.60 }, context: 131072 },
   { id: 'gpt-6-terra', label: 'GPT-6 Terra', provider: 'openai', publisher: 'openai', providerFamily: 'openai', providerLabel: 'OpenAI & GPT-OSS', model: 'gpt-6-terra', price: { input: 2.50, output: 15.00 }, context: 1000000 },
-  { id: 'kimi-k3', label: 'Kimi K3', provider: 'moonshot', publisher: 'moonshot', providerFamily: 'moonshot', providerLabel: 'Moonshot AI (Kimi)', model: 'kimi-k3', price: { input: 3.00, output: 15.00 }, context: 256000, external: true },
-  { id: 'kimi-k2.6', label: 'Kimi K2.6', provider: 'moonshot', publisher: 'moonshot', providerFamily: 'moonshot', providerLabel: 'Moonshot AI (Kimi)', model: 'kimi-k2.6', price: { input: 0.95, output: 4.00 }, context: 256000, external: true },
+  { id: 'gpt-oss-20b-maas', label: 'GPT-OSS 20B (Vertex MaaS)', provider: 'agentplatform', publisher: 'openai', providerFamily: 'openai', providerLabel: 'OpenAI & GPT-OSS', endpointType: 'openai-maas', region: 'global', thinkingMode: 'configurable-effort', model: 'openai/gpt-oss-20b-maas', price: { input: 0.07, output: 0.25 }, context: 131072 },
+  { id: 'kimi-k2-thinking-maas', label: 'Kimi K2 Thinking (Vertex MaaS)', provider: 'agentplatform', publisher: 'moonshotai', providerFamily: 'moonshot', providerLabel: 'Moonshot AI (Kimi)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'moonshotai/kimi-k2-thinking-maas', price: { input: 0.60, output: 2.50 }, context: 256000 },
+  { id: 'glm-5-maas', label: 'GLM-5 (Vertex MaaS)', provider: 'agentplatform', publisher: 'zai-org', providerFamily: 'zai', providerLabel: 'Z.AI (GLM)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'zai-org/glm-5-maas', price: { input: 0.40, output: 1.60 }, context: 131072 },
+  { id: 'glm-4.7-maas', label: 'GLM-4.7 (Vertex MaaS)', provider: 'agentplatform', publisher: 'zai-org', providerFamily: 'zai', providerLabel: 'Z.AI (GLM)', endpointType: 'openai-maas', region: 'global', thinkingMode: 'native', model: 'zai-org/glm-4.7-maas', price: { input: 0.30, output: 1.20 }, context: 131072 },
 ];
 
 const RETIRED_REPLACEMENT = {
+  'claude-fable-5-1': 'claude-opus-5-5',
   'claude-opus-5-5-fast': 'claude-opus-5-5',
   'claude-fable-5-5': 'claude-sonnet-5-5',
   'claude-mythos-5-5': 'claude-opus-5-5',
@@ -175,9 +183,20 @@ const RETIRED_REPLACEMENT = {
   'claude-opus-4-5': 'claude-opus-4-7',
   'claude-sonnet-4-5': 'claude-sonnet-4-6',
   'grok-4.6': 'grok-4.20-reasoning',
+  'grok-4.1-fast-reasoning': 'grok-4.20-reasoning',
+  'grok-4.1-fast-non-reasoning': 'grok-4.20-non-reasoning',
+  'llama-3.3-70b-instruct-maas': 'llama-4-maverick-17b-128e-maas',
+  'deepseek-r1-0528-maas': 'deepseek-v4.1-flash-1017-maas',
+  'deepseek-v3.2-maas': 'deepseek-v4.1-flash-1017-maas',
+  'qwen3-235b-a22b-instruct-maas': 'glm-5.2-maas',
+  'qwen3-coder-480b-a35b-instruct-maas': 'deepseek-v4.1-flash-1017-maas',
+  'qwen3-next-80b-a3b-thinking-maas': 'deepseek-v4.1-flash-1017-maas',
+  'qwen3-next-80b-a3b-instruct-maas': 'gemma-4-26b-a4b-it-maas',
   'gpt-6-terra': 'gpt-5.6-terra',
-  'kimi-k3': 'kimi-k2-thinking-maas',
-  'kimi-k2.6': 'kimi-k2-thinking-maas',
+  'gpt-oss-20b-maas': 'gpt-oss-120b-maas',
+  'kimi-k2-thinking-maas': 'kimi-k3.1-pro',
+  'glm-5-maas': 'glm-5.2-maas',
+  'glm-4.7-maas': 'glm-5.2-maas',
   'deepseek-v4.1-flash': 'deepseek-v4.1-flash-maas',
 };
 

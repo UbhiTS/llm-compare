@@ -50,10 +50,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   const { resolveModels } = require('../src/pricing');
   await check('resolveModels: two models sent with the same client slot letter get DISTINCT slots (4.1)', () => {
-    const out = resolveModels([{ catalogId: 'gpt-6-astra', slot: 'B' }, { catalogId: 'kimi-k2-thinking-maas', slot: 'B' }]);
+    const out = resolveModels([{ catalogId: 'gpt-6-astra', slot: 'B' }, { catalogId: 'kimi-k3.1-pro', slot: 'B' }]);
     assert.strictEqual(out.length, 2, 'both catalog models resolve');
     assert.strictEqual(out[0].catalogId, 'gpt-6-astra');
-    assert.strictEqual(out[1].catalogId, 'kimi-k2-thinking-maas');
+    assert.strictEqual(out[1].catalogId, 'kimi-k3.1-pro');
     assert.notStrictEqual(out[0].slot, out[1].slot, `slots collapsed: ${out.map((m) => m.slot + ':' + m.catalogId).join(', ')}`);
     assert.ok(/^[A-Z]$/.test(out[0].slot) && /^[A-Z]$/.test(out[1].slot), 'slots are single capital letters');
   });
