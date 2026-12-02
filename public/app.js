@@ -2875,9 +2875,9 @@ function builtinPresetSlots(presetName) {
     ];
   } else if (presetName === 'open-maas') {
     target = [
-      { id: 'llama-4-maverick-17b-128e-maas',  effort: null },
-      { id: 'deepseek-v4.1-flash-1017-maas',   effort: null },
-      { id: 'glm-5.2-maas',                    effort: null },
+      { id: 'llama-4-maverick-17b-128e-maas', effort: null },
+      { id: 'deepseek-v4.1-flash-1017-maas',  effort: null },
+      { id: 'glm-5.2-maas',                   effort: null },
     ];
   }
   return target.filter((t) => {

@@ -201,11 +201,16 @@ const RETIRED_REPLACEMENT = {
 };
 
 function catalogEntry(id, { includeRetired = false } = {}) {
-  const mappedId = RETIRED_REPLACEMENT[id] || id;
-  const found = MODEL_CATALOG.find((m) => m.id === id || m.id === mappedId) || MODEL_CATALOG.find((m) => m.model === id);
-  if (found) return found;
+  const exact = MODEL_CATALOG.find((m) => m.id === id) || MODEL_CATALOG.find((m) => m.model === id);
+  if (exact) return exact;
   if (includeRetired) {
-    return RETIRED_CATALOG.find((m) => m.id === id) || RETIRED_CATALOG.find((m) => m.model === id) || null;
+    const retired = RETIRED_CATALOG.find((m) => m.id === id) || RETIRED_CATALOG.find((m) => m.model === id);
+    if (retired) return retired;
+  }
+  const mappedId = RETIRED_REPLACEMENT[id] || id;
+  if (mappedId !== id) {
+    const mapped = MODEL_CATALOG.find((m) => m.id === mappedId) || MODEL_CATALOG.find((m) => m.model === mappedId);
+    if (mapped) return mapped;
   }
   return null;
 }

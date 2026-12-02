@@ -1,7 +1,7 @@
 {
   "name": "llm-compare",
-  "version": "1.0.84",
-  "lastUpdated": "2026-12-02T01:55:00Z",
+  "version": "1.0.85",
+  "lastUpdated": "2026-12-02T02:03:00Z",
   "description": "LLM Compare — race the same agentic task across multiple LLMs and compare correctness, speed, tokens and cost.",
   "license": "MIT",
   "main": "server.js",

@@ -562,7 +562,7 @@ function httpRequest(port, method, urlPath, bodyObj) {
         assert(val.hanoiOk && val.hanoiVisible && val.hanoiDisks === 8, `Towers of Hanoi must render 8 animated disks in #exec-viz-A (got hanoiDisks=${val.hanoiDisks})`);
         assert(val.imgProvCount >= 2 && val.imgModCount >= 2, `Image & GenMedia Arena must render Provider ▸ Model selects for each slot (got ${val.imgProvCount} provider selects, ${val.imgModCount} model selects)`);
         assert(Array.isArray(val.provOptionsA) && val.provOptionsA.includes('google') && val.provOptionsA.includes('openai'), 'Image Arena Provider select must include Google and OpenAI');
-        assert(Array.isArray(val.openaiModOptionsA) && val.openaiModOptionsA[0] === 'gpt-image-2.5-sunburst', `Selecting OpenAI in Image Arena Provider dropdown must cascade to OpenAI image models (got ${JSON.stringify(val.openaiModOptionsA)})`);
+        assert(Array.isArray(val.openaiModOptionsA) && val.openaiModOptionsA[0] === 'gpt-image-2.6-sunburst', `Selecting OpenAI in Image Arena Provider dropdown must cascade to OpenAI image models (got ${JSON.stringify(val.openaiModOptionsA)})`);
         assert(val.hasNewClearBtn && val.hasImgNewClearBtn, 'Both #newClearArenaBtn and #imgNewClearBtn must exist in DOM');
         assert.strictEqual(val.restored3dTaskFromStep1, 'cad-simple-stepped-shaft', 'Switching back to 3D Arena must restore its saved task cad-simple-stepped-shaft');
         assert.strictEqual(val.restoredTextDraft, 'Text Arena Draft Continuity Check', 'Switching 3D -> Text must restore Text Arena draft prompt');
